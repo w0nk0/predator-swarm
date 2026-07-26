@@ -67,7 +67,7 @@ export class Simulation {
       if (!p.alive) continue;
       if (Math.random() < 0.0001) { p.alive = false; continue; }
       p.age++;
-      if (p.eatPauseTicks > 0) { p.eatPauseTicks--; p.speedX = 0; p.speedY = 0; continue; }
+      let preyEatPaused = p.eatPauseTicks > 0;
       let hungerLevel;
       if (p.energy >= cfg.preySatiatedThreshold) hungerLevel = 0;
       else if (p.energy >= cfg.preyHungryThreshold) hungerLevel = 0.5;
@@ -94,6 +94,11 @@ export class Simulation {
 
       // ── Predator memory / surprise ──
       const predatorSeen = nearestPred !== null && nearestPredDist < cfg.preyDetectionRadius;
+      if (preyEatPaused && !predatorSeen) {
+        p.eatPauseTicks--;
+        p.speedX = 0; p.speedY = 0;
+        continue;
+      }
       const tickSinceLastSeen = this.tickCount - p.lastSeenPredatorTick;
       const wasHidden = tickSinceLastSeen > cfg.preyMemoryWindow;
       const surpriseDetect = predatorSeen && wasHidden && p.lastSeenPredatorTick !== -Infinity;
@@ -378,7 +383,7 @@ export class Simulation {
       if (bestPrey && bestDist < 3) {
         pred.energy = Math.min(pred.energy + bestPrey.energy * 0.8, cfg.predatorMaxEnergy);
         bestPrey.alive = false;
-        pred.eatPauseTicks = 2;
+        pred.eatPauseTicks = 10;
       }
 
       // Reproduce

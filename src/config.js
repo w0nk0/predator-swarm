@@ -3,7 +3,7 @@ export const CONFIG_DEFAULTS = {
   initialFood: 80, initialPrey: 61, initialPredators: 1,
   foodSpawnRate: 0.131, foodLifetime: 1650, foodEnergy: 500,
 
-  preySpeed: 0.8, preyNoise: 0.5,
+  preySpeed: 1.0, preyNoise: 0.5,
   preyStarvation: 0.1,
   preyInitialEnergy: 260, preyMaxEnergy: 300,
   preyReproduceEnergy: 200, maxPrey: 200,
@@ -27,15 +27,15 @@ export const CONFIG_DEFAULTS = {
   preySeparationStrength: 1.0,
 
   // V2: acceleration limits
-  preyMaxAcceleration: 2.0,
+  preyMaxAcceleration: 0.5,
 
-  predatorSpeed: 0.8, predatorNoise: 0.75,
+  predatorSpeed: 1.0, predatorNoise: 0.75,
   predatorSightRadius: 15,
   predatorStarvation: 0.15,
   predatorInitialEnergy: 180, predatorMaxEnergy: 400,
   predatorReproduceEnergy: 375, maxPredators: 60,
 
-  predatorMaxAcceleration: 3.0,
+  predatorMaxAcceleration: 0.5,
   predatorMaxTurnAngle: 20,    // degrees per tick
 
   simSpeed: 100, // ms delay per frame
@@ -58,8 +58,8 @@ export const SLIDER_DEFS = [
   { id: 'foodEnergy',      label: 'Food Energy',           group: 'food', min: 10,  max: 800, step: 5,    def: 500 },
 
   // ── Prey motion ──
-  { id: 'preySpeed',       label: 'Prey Speed',            group: 'prey-move',  min: 0.1, max: 3,   step: 0.1,  def: 0.8 },
-  { id: 'preyMaxAcceleration', label: 'Prey Max Accel',    group: 'prey-move',  min: 0.1, max: 5,   step: 0.1,  def: 2.0 },
+  { id: 'preySpeed',       label: 'Prey Speed',            group: 'prey-move',  min: 0, max: 2, step: 0.05, def: 1.0 },
+  { id: 'preyMaxAcceleration', label: 'Prey Max Accel',    group: 'prey-move',  min: 0, max: 2, step: 0.05, def: 0.5 },
   { id: 'preyNoise',       label: 'Prey Noise',            group: 'prey-move',  min: 0.05,max: 3,   step: 0.05, def: 0.5 },
   { id: 'preyMaxTurnAngle',label: 'Prey Max Turn (°/tick)',group: 'prey-move',  min: 1,   max: 180, step: 1,   def: 30 },
 
@@ -85,9 +85,9 @@ export const SLIDER_DEFS = [
   { id: 'preyFriendSightRadius',label: 'Friend Sight Radius',group: 'prey-sep', min: 5, max: 80, step: 1, def: 30 },
 
   // ── Predator motion ──
-  { id: 'predatorSpeed',   label: 'Predator Speed',        group: 'pred-move',  min: 0.1, max: 3,   step: 0.1,  def: 0.8 },
+  { id: 'predatorSpeed',   label: 'Predator Speed',        group: 'pred-move',  min: 0, max: 2, step: 0.05, def: 1.0 },
   { id: 'predatorSightRadius',label: 'Predator Sight', group: 'pred-move', min: 5, max: 80, step: 1, def: 15 },
-  { id: 'predatorMaxAcceleration',label: 'Predator Max Accel',group: 'pred-move',min: 0.1,max: 5, step: 0.1, def: 3.0 },
+  { id: 'predatorMaxAcceleration',label: 'Predator Max Accel',group: 'pred-move',min: 0,max: 2,step: 0.05,def: 0.5 },
   { id: 'predatorMaxTurnAngle',label: 'Pred Max Turn (°/tick)',group: 'pred-move',min: 1,max: 180,step: 1,def: 20 },
   { id: 'predatorNoise',   label: 'Predator Noise',        group: 'pred-move',  min: 0.05,max: 3,   step: 0.05, def: 0.75 },
 
