@@ -27,12 +27,12 @@ export const CONFIG_DEFAULTS = {
   // V2: acceleration limits
   preyMaxAcceleration: 2.0,
 
-  predatorSpeed: 0.2, predatorNoise: 0.75,
+  predatorSpeed: 0.8, predatorNoise: 0.75,
   predatorStarvation: 0.15,
   predatorInitialEnergy: 180, predatorMaxEnergy: 400,
   predatorReproduceEnergy: 375, maxPredators: 60,
 
-  predatorMaxAcceleration: 1.5,
+  predatorMaxAcceleration: 3.0,
   predatorMaxTurnAngle: 20,    // degrees per tick
 
   simSpeed: 100, // ms delay per frame
@@ -80,8 +80,8 @@ export const SLIDER_DEFS = [
   { id: 'preySeparationStrength',label: 'Separation Strength',group: 'prey-sep', min: 0, max: 5, step: 0.1, def: 1.0 },
 
   // ── Predator motion ──
-  { id: 'predatorSpeed',   label: 'Predator Speed',        group: 'pred-move',  min: 0.1, max: 3,   step: 0.1,  def: 0.2 },
-  { id: 'predatorMaxAcceleration',label: 'Predator Max Accel',group: 'pred-move',min: 0.1,max: 5, step: 0.1, def: 1.5 },
+  { id: 'predatorSpeed',   label: 'Predator Speed',        group: 'pred-move',  min: 0.1, max: 3,   step: 0.1,  def: 0.8 },
+  { id: 'predatorMaxAcceleration',label: 'Predator Max Accel',group: 'pred-move',min: 0.1,max: 5, step: 0.1, def: 3.0 },
   { id: 'predatorMaxTurnAngle',label: 'Pred Max Turn (°/tick)',group: 'pred-move',min: 1,max: 180,step: 1,def: 20 },
   { id: 'predatorNoise',   label: 'Predator Noise',        group: 'pred-move',  min: 0.05,max: 3,   step: 0.05, def: 0.75 },
 

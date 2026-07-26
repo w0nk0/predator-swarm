@@ -304,7 +304,7 @@ export class Simulation {
       pred.y = sfc.wrapY(pred.y + pred.speedY);
 
       if (this.tickCount > 1) {
-        const moveCost = (Math.abs(pred.speedX) + Math.abs(pred.speedY)) * cfg.preyStarvation * 2 * pred.energyUseScale;
+        const moveCost = (Math.abs(pred.speedX) + Math.abs(pred.speedY)) * cfg.predatorStarvation * 2 * pred.energyUseScale;
         pred.energy -= moveCost;
       }
 
