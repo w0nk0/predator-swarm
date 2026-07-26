@@ -23,7 +23,7 @@ export const CONFIG_DEFAULTS = {
   preyMaxTurnAngle: 30,        // degrees per tick
 
   // prey separation
-  preySeparationRadius: 5,
+  preySeparationRadius: 3,
   preySeparationStrength: 1.0,
 
   // V2: acceleration limits
@@ -80,7 +80,7 @@ export const SLIDER_DEFS = [
   { id: 'preyMemoryWindow',label: 'Memory Window (ticks)', group: 'prey-flee',  min: 1,   max: 50,  step: 1,   def: 10 },
 
   // ── Prey separation ──
-  { id: 'preySeparationRadius',label: 'Separation Radius',   group: 'prey-sep', min: 1,   max: 50,  step: 1,   def: 5 },
+  { id: 'preySeparationRadius',label: 'Separation Radius',   group: 'prey-sep', min: 1,   max: 50,  step: 1,   def: 3 },
   { id: 'preySeparationStrength',label: 'Separation Strength',group: 'prey-sep', min: 0, max: 5, step: 0.1, def: 1.0 },
   { id: 'preyFriendSightRadius',label: 'Friend Sight Radius',group: 'prey-sep', min: 5, max: 160, step: 1, def: 60 },
 
