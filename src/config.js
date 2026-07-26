@@ -1,10 +1,10 @@
 export const CONFIG_DEFAULTS = {
   cellSize: 7, gridWidth: 140, gridHeight: 150,
   initialFood: 80, initialPrey: 61, initialPredators: 1,
-  foodSpawnRate: 0.131, foodLifetime: 1650, foodEnergy: 200,
+  foodSpawnRate: 0.131, foodLifetime: 1650, foodEnergy: 500,
 
   preySpeed: 0.8, preyNoise: 0.5,
-  preyStarvation: 0.07,
+  preyStarvation: 0.02,
   preyInitialEnergy: 120, preyMaxEnergy: 300,
   preyReproduceEnergy: 200, maxPrey: 200,
 
@@ -28,7 +28,7 @@ export const CONFIG_DEFAULTS = {
   preyMaxAcceleration: 2.0,
 
   predatorSpeed: 0.2, predatorNoise: 0.75,
-  predatorStarvation: 0.43,
+  predatorStarvation: 0.15,
   predatorInitialEnergy: 180, predatorMaxEnergy: 400,
   predatorReproduceEnergy: 375, maxPredators: 60,
 
@@ -52,7 +52,7 @@ export const SLIDER_DEFS = [
   // ── Food ──
   { id: 'foodSpawnRate',   label: 'Food Spawn Rate',       group: 'food', min: 0.001, max: 0.5, step: 0.001, def: 0.131 },
   { id: 'foodLifetime',    label: 'Food Lifetime (ticks)', group: 'food', min: 50,  max: 2000,step: 50,   def: 1650 },
-  { id: 'foodEnergy',      label: 'Food Energy',           group: 'food', min: 10,  max: 200, step: 5,    def: 200 },
+  { id: 'foodEnergy',      label: 'Food Energy',           group: 'food', min: 10,  max: 800, step: 5,    def: 500 },
 
   // ── Prey motion ──
   { id: 'preySpeed',       label: 'Prey Speed',            group: 'prey-move',  min: 0.1, max: 3,   step: 0.1,  def: 0.8 },
@@ -61,7 +61,7 @@ export const SLIDER_DEFS = [
   { id: 'preyMaxTurnAngle',label: 'Prey Max Turn (°/tick)',group: 'prey-move',  min: 1,   max: 180, step: 1,   def: 30 },
 
   // ── Prey energy / hunger ──
-  { id: 'preyStarvation',  label: 'Prey Starvation/tick',  group: 'prey-energy', min: 0.01,max: 1,   step: 0.01, def: 0.07 },
+  { id: 'preyStarvation',  label: 'Prey Starvation/tick',  group: 'prey-energy', min: 0.001,max: 0.5, step: 0.001, def: 0.02 },
   { id: 'preyInitialEnergy',label: 'Prey Initial Energy',  group: 'prey-energy', min: 50,  max: 300, step: 5,   def: 120 },
   { id: 'preyMaxEnergy',   label: 'Prey Max Energy',       group: 'prey-energy', min: 100, max: 500, step: 10,  def: 300 },
   { id: 'preySatiatedThreshold',label: 'Prey Satiated >',  group: 'prey-energy', min: 50,  max: 500, step: 5,   def: 250 },
@@ -86,7 +86,7 @@ export const SLIDER_DEFS = [
   { id: 'predatorNoise',   label: 'Predator Noise',        group: 'pred-move',  min: 0.05,max: 3,   step: 0.05, def: 0.75 },
 
   // ── Predator energy ──
-  { id: 'predatorStarvation',label: 'Pred Starvation/tick',group: 'pred-energy', min: 0.01,max: 1,   step: 0.01, def: 0.43 },
+  { id: 'predatorStarvation',label: 'Pred Starvation/tick',group: 'pred-energy', min: 0.001,max: 0.5, step: 0.001, def: 0.15 },
   { id: 'predatorInitialEnergy',label: 'Pred Initial Energy',group: 'pred-energy',min: 50,max: 400,step: 5, def: 180 },
   { id: 'predatorMaxEnergy',label: 'Pred Max Energy',      group: 'pred-energy', min: 100,max: 600, step: 10,  def: 400 },
   { id: 'predatorReproduceEnergy',label: 'Pred Reproduce >',group: 'pred-energy',min: 100,max: 500, step: 5, def: 375 },
