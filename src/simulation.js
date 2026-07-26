@@ -136,14 +136,14 @@ export class Simulation {
       if (predatorSeen && nearestPred) {
         const [dx, dy] = sfc.wrappedVector(p.x, p.y, nearestPred.x, nearestPred.y);
         targetAngle = Math.atan2(-dy, -dx); // flee away
-        targetAngle += (Math.random() - 0.5) * cfg.preyNoise * p.surpriseIntensity;
+        targetAngle += (Math.random() - 0.5) * cfg.preyNoise * p.noiseScale * p.surpriseIntensity;
       }
       // Priority 2: HUNGER-DRIVEN FOOD SEEKING
       else if (p.hungerLevel > 0.5 && bestFood && bestDist > 1) {
         const [dx, dy] = sfc.wrappedVector(p.x, p.y, bestFood.x, bestFood.y);
         targetAngle = Math.atan2(dy, dx);
         const noiseScale = 0.3 + 0.7 * (1 - p.hungerLevel);
-        targetAngle += (Math.random() - 0.5) * cfg.preyNoise * noiseScale;
+        targetAngle += (Math.random() - 0.5) * cfg.preyNoise * p.noiseScale * noiseScale;
       }
       // Priority 3: MILD FOOD INTEREST (hungry but not starving)
       else if (p.hungerLevel > 0 && bestFood && bestDist > 1) {
@@ -168,7 +168,7 @@ export class Simulation {
       let delta = targetAngle - p.facingAngle;
       while (delta > Math.PI) delta -= Math.PI * 2;
       while (delta < -Math.PI) delta += Math.PI * 2;
-      const maxTurnRad = (cfg.preyMaxTurnAngle * Math.PI) / 180;
+      const maxTurnRad = (cfg.preyMaxTurnAngle * p.turnScale * Math.PI) / 180;
       delta = Math.max(-maxTurnRad, Math.min(maxTurnRad, delta));
       p.facingAngle += delta;
 
@@ -181,13 +181,13 @@ export class Simulation {
       } else if (p.hungerLevel < 0.5 && !predatorSeen && !p.surprised && Math.random() > 0.1) applySpeed = false;
 
       // ── Apply speed (with inertia / acceleration limit) ──
-      let desireSpeed = applySpeed ? cfg.preySpeed : 0;
+      let desireSpeed = applySpeed ? cfg.preySpeed * p.speedScale : 0;
       const prevSpeedX = p.speedX || 0;
       const prevSpeedY = p.speedY || 0;
       const desireX = Math.cos(p.facingAngle) * desireSpeed;
       const desireY = Math.sin(p.facingAngle) * desireSpeed;
 
-      const maxAccel = cfg.preyMaxAcceleration;
+      const maxAccel = cfg.preyMaxAcceleration * p.accelerationScale;
       p.speedX = desireX;
       p.speedY = desireY;
       // Simple accel clamp: blend towards desired, capped
@@ -213,7 +213,7 @@ export class Simulation {
           }
         } else {
           p.grazingTurns = 0;  // moved to a fresh patch
-          p.energy -= speedMag * cfg.preyStarvation * 2;
+          p.energy -= speedMag * cfg.preyStarvation * 2 * p.energyUseScale;
         }
       }
 
@@ -268,7 +268,7 @@ export class Simulation {
       if (bestPrey && bestDist > 1) {
         const [dx, dy] = sfc.wrappedVector(pred.x, pred.y, bestPrey.x, bestPrey.y);
         targetAngle = Math.atan2(dy, dx);
-        targetAngle += (Math.random() - 0.5) * cfg.predatorNoise * noiseMult;
+        targetAngle += (Math.random() - 0.5) * cfg.predatorNoise * pred.noiseScale * noiseMult;
       } else {
         targetAngle = pred.facingAngle + (Math.random() - 0.5) * Math.PI;
       }
@@ -277,11 +277,11 @@ export class Simulation {
       let delta = targetAngle - pred.facingAngle;
       while (delta > Math.PI) delta -= Math.PI * 2;
       while (delta < -Math.PI) delta += Math.PI * 2;
-      const predMaxTurn = (cfg.predatorMaxTurnAngle * Math.PI) / 180;
+      const predMaxTurn = (cfg.predatorMaxTurnAngle * pred.turnScale * Math.PI) / 180;
       delta = Math.max(-predMaxTurn, Math.min(predMaxTurn, delta));
       pred.facingAngle += delta;
 
-      const desireSpeed = cfg.predatorSpeed * speedMult;
+      const desireSpeed = cfg.predatorSpeed * pred.speedScale * speedMult;
       const desireX = Math.cos(pred.facingAngle) * desireSpeed;
       const desireY = Math.sin(pred.facingAngle) * desireSpeed;
 
@@ -290,7 +290,7 @@ export class Simulation {
       const dx = desireX - prevSx;
       const dy = desireY - prevSy;
       const accel = Math.sqrt(dx * dx + dy * dy);
-      const maxAccel = cfg.predatorMaxAcceleration;
+      const maxAccel = cfg.predatorMaxAcceleration * pred.accelerationScale;
       if (accel > maxAccel) {
         const s = maxAccel / accel;
         pred.speedX = prevSx + dx * s;
@@ -304,7 +304,7 @@ export class Simulation {
       pred.y = sfc.wrapY(pred.y + pred.speedY);
 
       if (this.tickCount > 1) {
-        const moveCost = (Math.abs(pred.speedX) + Math.abs(pred.speedY)) * cfg.preyStarvation * 2;
+        const moveCost = (Math.abs(pred.speedX) + Math.abs(pred.speedY)) * cfg.preyStarvation * 2 * pred.energyUseScale;
         pred.energy -= moveCost;
       }
 
