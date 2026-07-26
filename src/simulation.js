@@ -199,7 +199,13 @@ export class Simulation {
         p.speedX = prevSpeedX + dx * scale;
         p.speedY = prevSpeedY + dy * scale;
       }
-
+      // Separation changes direction only; never exceed individual max speed.
+      const preySpeedMag = Math.hypot(p.speedX, p.speedY);
+      if (preySpeedMag > desireSpeed && desireSpeed > 0) {
+        const scale = desireSpeed / preySpeedMag;
+        p.speedX *= scale;
+        p.speedY *= scale;
+      }
       p.x = sfc.wrapX(p.x + p.speedX);
       p.y = sfc.wrapY(p.y + p.speedY);
 
@@ -321,6 +327,14 @@ export class Simulation {
       } else {
         pred.speedX = desireX;
         pred.speedY = desireY;
+      }
+
+      // Separation changes direction only; never exceed individual max speed.
+      const predSpeedMag = Math.hypot(pred.speedX, pred.speedY);
+      if (predSpeedMag > desireSpeed && desireSpeed > 0) {
+        const scale = desireSpeed / predSpeedMag;
+        pred.speedX *= scale;
+        pred.speedY *= scale;
       }
 
       pred.x = sfc.wrapX(pred.x + pred.speedX);
