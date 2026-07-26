@@ -31,7 +31,7 @@ function buildSliders() {
   const container = document.getElementById('sliders');
   for (const s of SLIDER_DEFS) {
     const div = document.createElement('div');
-    div.className = 'slider-row';
+    div.className = 'slider-row grp-' + s.group;
     const label = document.createElement('label');
     label.htmlFor = s.id;
     label.textContent = s.label;
