@@ -17,6 +17,7 @@ export const CONFIG_DEFAULTS = {
   // V2: flee / surprise
   preyDetectionRadius: 5,
   preyFoodSightRadius: 15,
+  preyFriendSightRadius: 30,
   preySurpriseStrength: 2.0,
   preyMemoryWindow: 10,
   preyMaxTurnAngle: 30,        // degrees per tick
@@ -81,6 +82,7 @@ export const SLIDER_DEFS = [
   // ── Prey separation ──
   { id: 'preySeparationRadius',label: 'Separation Radius',   group: 'prey-sep', min: 1,   max: 50,  step: 1,   def: 5 },
   { id: 'preySeparationStrength',label: 'Separation Strength',group: 'prey-sep', min: 0, max: 5, step: 0.1, def: 1.0 },
+  { id: 'preyFriendSightRadius',label: 'Friend Sight Radius',group: 'prey-sep', min: 5, max: 80, step: 1, def: 30 },
 
   // ── Predator motion ──
   { id: 'predatorSpeed',   label: 'Predator Speed',        group: 'pred-move',  min: 0.1, max: 3,   step: 0.1,  def: 0.8 },

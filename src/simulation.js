@@ -132,8 +132,8 @@ export class Simulation {
           sepX -= (dx / d) * weight;
           sepY -= (dy / d) * weight;
           sepCount++;
-        } else if (d <= cfg.preyFoodSightRadius) {
-          const weight = (d - cfg.preySeparationRadius) / cfg.preyFoodSightRadius;
+        } else if (d <= cfg.preyFriendSightRadius) {
+          const weight = (d - cfg.preySeparationRadius) / cfg.preyFriendSightRadius;
           cohX += (dx / d) * weight;
           cohY += (dy / d) * weight;
           cohCount++;
