@@ -65,6 +65,7 @@ export class Simulation {
 
     for (const p of this.prey) {
       if (!p.alive) continue;
+      if (Math.random() < 0.0001) { p.alive = false; continue; }
       p.age++;
 
       // ── Calculate hunger level 0→1 ──
@@ -81,7 +82,7 @@ export class Simulation {
       for (const f of this.food) {
         if (!f.alive) continue;
         const d = sfc.dist(p.x, p.y, f.x, f.y);
-        if (d < bestDist) { bestDist = d; bestFood = f; }
+        if (d < bestDist && d <= cfg.preyFoodSightRadius) { bestDist = d; bestFood = f; }
       }
 
       // ── Find nearest predator (for flee / surprise) ──
@@ -89,7 +90,7 @@ export class Simulation {
       for (const d of this.predators) {
         if (!d.alive) continue;
         const pd = sfc.dist(p.x, p.y, d.x, d.y);
-        if (pd < nearestPredDist) { nearestPredDist = pd; nearestPred = d; }
+        if (pd < nearestPredDist && pd <= cfg.preyDetectionRadius) { nearestPredDist = pd; nearestPred = d; }
       }
 
       // ── Predator memory / surprise ──
@@ -251,6 +252,7 @@ export class Simulation {
 
     for (const pred of this.predators) {
       if (!pred.alive) continue;
+      if (Math.random() < 0.0001) { pred.alive = false; continue; }
       pred.age++;
 
       // Hunger level: closer to 1 = more hungry
@@ -267,7 +269,7 @@ export class Simulation {
       for (const p of this.prey) {
         if (!p.alive) continue;
         const d = sfc.dist(pred.x, pred.y, p.x, p.y);
-        if (d < bestDist) { bestDist = d; bestPrey = p; }
+        if (d < bestDist && d <= cfg.predatorSightRadius) { bestDist = d; bestPrey = p; }
       }
 
       // Predator separation: same algorithm and radius as prey.

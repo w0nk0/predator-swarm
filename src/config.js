@@ -15,7 +15,8 @@ export const CONFIG_DEFAULTS = {
   preyStarvingThreshold: 50,   // below this = desperate
 
   // V2: flee / surprise
-  preyDetectionRadius: 15,
+  preyDetectionRadius: 10,
+  preyFoodSightRadius: 30,
   preySurpriseStrength: 2.0,
   preyMemoryWindow: 10,
   preyMaxTurnAngle: 30,        // degrees per tick
@@ -28,6 +29,7 @@ export const CONFIG_DEFAULTS = {
   preyMaxAcceleration: 2.0,
 
   predatorSpeed: 0.8, predatorNoise: 0.75,
+  predatorSightRadius: 30,
   predatorStarvation: 0.15,
   predatorInitialEnergy: 180, predatorMaxEnergy: 400,
   predatorReproduceEnergy: 375, maxPredators: 60,
@@ -71,7 +73,8 @@ export const SLIDER_DEFS = [
   { id: 'maxPrey',         label: 'Max Prey',              group: 'prey-energy', min: 20,  max: 500, step: 10,  def: 200 },
 
   // ── Prey flee / surprise ──
-  { id: 'preyDetectionRadius',label: 'Prey Detection Rad', group: 'prey-flee',  min: 3,   max: 50,  step: 1,   def: 15 },
+  { id: 'preyDetectionRadius',label: 'Prey Detection Rad', group: 'prey-flee',  min: 3,   max: 50,  step: 1,   def: 10 },
+  { id: 'preyFoodSightRadius',label: 'Prey Food Sight', group: 'prey-flee', min: 5, max: 80, step: 1, def: 30 },
   { id: 'preySurpriseStrength',label: 'Surprise Strength', group: 'prey-flee',  min: 0,   max: 5,   step: 0.1,  def: 2.0 },
   { id: 'preyMemoryWindow',label: 'Memory Window (ticks)', group: 'prey-flee',  min: 1,   max: 50,  step: 1,   def: 10 },
 
@@ -81,6 +84,7 @@ export const SLIDER_DEFS = [
 
   // ── Predator motion ──
   { id: 'predatorSpeed',   label: 'Predator Speed',        group: 'pred-move',  min: 0.1, max: 3,   step: 0.1,  def: 0.8 },
+  { id: 'predatorSightRadius',label: 'Predator Sight', group: 'pred-move', min: 5, max: 80, step: 1, def: 30 },
   { id: 'predatorMaxAcceleration',label: 'Predator Max Accel',group: 'pred-move',min: 0.1,max: 5, step: 0.1, def: 3.0 },
   { id: 'predatorMaxTurnAngle',label: 'Pred Max Turn (°/tick)',group: 'pred-move',min: 1,max: 180,step: 1,def: 20 },
   { id: 'predatorNoise',   label: 'Predator Noise',        group: 'pred-move',  min: 0.05,max: 3,   step: 0.05, def: 0.75 },
