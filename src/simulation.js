@@ -113,6 +113,20 @@ export class Simulation {
       // ── Decide movement angle ──
       let targetAngle = p.facingAngle; // default: keep going (inertia)
 
+      // ── Prey separation: avoid crowding neighbors ──
+      let sepX = 0, sepY = 0, sepCount = 0;
+      for (const other of this.prey) {
+        if (other === p || !other.alive) continue;
+        const d = sfc.dist(p.x, p.y, other.x, other.y);
+        if (d > 0 && d < cfg.preySeparationRadius) {
+          const [dx, dy] = sfc.wrappedVector(p.x, p.y, other.x, other.y);
+          const weight = (cfg.preySeparationRadius - d) / cfg.preySeparationRadius;
+          sepX -= (dx / d) * weight;
+          sepY -= (dy / d) * weight;
+          sepCount++;
+        }
+      }
+
       // Priority 1: SURPRISE FLEE (overrides everything)
       if (p.surprised && nearestPred) {
         const [dx, dy] = sfc.wrappedVector(p.x, p.y, nearestPred.x, nearestPred.y);
@@ -135,6 +149,14 @@ export class Simulation {
       // Priority 4: SATIATED — wander randomly
       else {
         targetAngle = p.facingAngle + (Math.random() - 0.5) * cfg.preyNoise * 2;
+      }
+
+      // ── Blend separation force into desire direction ──
+      if (sepCount > 0 && cfg.preySeparationStrength > 0) {
+        const sepAngle = Math.atan2(sepY, sepX);
+        const sepMag = Math.min(1, Math.sqrt(sepX * sepX + sepY * sepY) / sepCount) * cfg.preySeparationStrength;
+        targetAngle = Math.atan2(Math.sin(sepAngle) * sepMag + Math.sin(targetAngle),
+                                 Math.cos(sepAngle) * sepMag + Math.cos(targetAngle));
       }
 
       // ── Clamp turn to max angle ──
