@@ -126,6 +126,7 @@ export class Simulation {
       // ── Prey separation: avoid crowding neighbors ──
       let sepX = 0, sepY = 0, sepCount = 0;
       let cohX = 0, cohY = 0, cohCount = 0;
+      let alignX = 0, alignY = 0, alignCount = 0;
       for (const other of this.prey) {
         if (other === p || !other.alive) continue;
         const d = sfc.dist(p.x, p.y, other.x, other.y);
@@ -141,6 +142,12 @@ export class Simulation {
           cohX += (dx / d) * weight;
           cohY += (dy / d) * weight;
           cohCount++;
+          const otherSpeed = Math.hypot(other.speedX, other.speedY);
+          if (otherSpeed > 0) {
+            alignX += other.speedX / otherSpeed;
+            alignY += other.speedY / otherSpeed;
+            alignCount++;
+          }
         }
       }
 
@@ -181,6 +188,13 @@ export class Simulation {
         const cohMag = Math.min(1, Math.hypot(cohX, cohY) / cohCount) * cfg.preySeparationStrength * 0.4;
         targetAngle = Math.atan2(Math.sin(cohAngle) * cohMag + Math.sin(targetAngle),
           Math.cos(cohAngle) * cohMag + Math.cos(targetAngle));
+      }
+
+      if (alignCount > 0) {
+        const alignAngle = Math.atan2(alignY / alignCount, alignX / alignCount);
+        const alignMag = Math.min(1, Math.hypot(alignX, alignY) / alignCount) * 0.4;
+        targetAngle = Math.atan2(Math.sin(alignAngle) * alignMag + Math.sin(targetAngle),
+          Math.cos(alignAngle) * alignMag + Math.cos(targetAngle));
       }
 
       // ── Clamp turn to max angle ──
