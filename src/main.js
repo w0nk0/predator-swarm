@@ -113,8 +113,15 @@ function draw() {
     } else {
       ctx.fillStyle = '#dc2626'; // bright red = satiated
     }
+    // predators are triangles, so species stays identifiable even when colors overlap
+    const cx = d.x * cs + cs / 2;
+    const cy = d.y * cs + cs / 2;
+    const r = Math.max(cs * 0.55, 1.5);
     ctx.beginPath();
-    ctx.arc(d.x * cs + cs / 2, d.y * cs + cs / 2, Math.max(cs * 0.45, 1), 0, Math.PI * 2);
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx - r * 0.9, cy + r * 0.75);
+    ctx.lineTo(cx + r * 0.9, cy + r * 0.75);
+    ctx.closePath();
     ctx.fill();
   }
 }
