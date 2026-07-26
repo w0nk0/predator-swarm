@@ -195,9 +195,9 @@ export class Simulation {
       p.x = sfc.wrapX(p.x + p.speedX);
       p.y = sfc.wrapY(p.y + p.speedY);
 
-      // ── Energy consumption (skip tick 0) ──
+      // ── Energy consumption (skip tick 0) — 0 cost when stationary ──
       if (this.tickCount > 1) {
-        const moveCost = cfg.preyStarvation + Math.abs(p.speedX) * 0.005 + Math.abs(p.speedY) * 0.005;
+        const moveCost = (Math.abs(p.speedX) + Math.abs(p.speedY)) * cfg.preyStarvation * 2;
         p.energy -= moveCost;
       }
 
@@ -288,7 +288,7 @@ export class Simulation {
       pred.y = sfc.wrapY(pred.y + pred.speedY);
 
       if (this.tickCount > 1) {
-        const moveCost = cfg.predatorStarvation + Math.abs(pred.speedX) * 0.01 + Math.abs(pred.speedY) * 0.01;
+        const moveCost = (Math.abs(pred.speedX) + Math.abs(pred.speedY)) * cfg.predatorStarvation * 2;
         pred.energy -= moveCost;
       }
 
