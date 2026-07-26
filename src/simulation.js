@@ -67,8 +67,7 @@ export class Simulation {
       if (!p.alive) continue;
       if (Math.random() < 0.0001) { p.alive = false; continue; }
       p.age++;
-
-      // ── Calculate hunger level 0→1 ──
+      if (p.eatPauseTicks > 0) { p.eatPauseTicks--; p.speedX = 0; p.speedY = 0; continue; }
       let hungerLevel;
       if (p.energy >= cfg.preySatiatedThreshold) hungerLevel = 0;
       else if (p.energy >= cfg.preyHungryThreshold) hungerLevel = 0.5;
@@ -242,6 +241,7 @@ export class Simulation {
       if (bestFood && bestDist < 3 && p.energy < cfg.preyEatThreshold) {
         p.energy = Math.min(p.energy + bestFood.energy, cfg.preyMaxEnergy);
         bestFood.alive = false;
+        p.eatPauseTicks = 2;
       }
 
       // ── Reproduce ──
@@ -268,8 +268,7 @@ export class Simulation {
       if (!pred.alive) continue;
       if (Math.random() < 0.0001) { pred.alive = false; continue; }
       pred.age++;
-
-      // Hunger level: closer to 1 = more hungry
+      if (pred.eatPauseTicks > 0) { pred.eatPauseTicks--; pred.speedX = 0; pred.speedY = 0; continue; }
       pred.hungerLevel = Math.max(0, Math.min(1,
         1 - (pred.energy / cfg.predatorMaxEnergy)
       ));
@@ -379,6 +378,7 @@ export class Simulation {
       if (bestPrey && bestDist < 3) {
         pred.energy = Math.min(pred.energy + bestPrey.energy * 0.8, cfg.predatorMaxEnergy);
         bestPrey.alive = false;
+        pred.eatPauseTicks = 2;
       }
 
       // Reproduce

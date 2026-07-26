@@ -31,7 +31,7 @@ export class PreyAnimal extends Entity {
     this.speedX = 0; this.speedY = 0;
     this.lastSeenPredatorTick = -Infinity; this.lastSeenPredatorDist = Infinity;
     this.surprised = false; this.surpriseTimer = 0; this.surpriseIntensity = 0;
-    this.grazingTurns = 0; this.facingAngle = Math.random() * Math.PI * 2;
+    this.grazingTurns = 0; this.eatPauseTicks = 0; this.facingAngle = Math.random() * Math.PI * 2;
     Object.assign(this, individualScales());
   }
 }
@@ -43,6 +43,7 @@ export class Predator extends Entity {
     this.hungerLevel = 0; this.speedX = 0; this.speedY = 0;
     this.moveAngle = Math.random() * Math.PI * 2;
     this.facingAngle = Math.random() * Math.PI * 2;
+    this.eatPauseTicks = 0;
     Object.assign(this, individualScales());
   }
 }
