@@ -165,4 +165,8 @@ document.getElementById('pauseBtn').addEventListener('click', () => {
   if (running) frame();
 });
 
+document.getElementById('spawnFoodBtn').addEventListener('click', () => { if (sim) sim.spawnFood(); });
+document.getElementById('spawnPreyBtn').addEventListener('click', () => { if (sim) sim.spawnPrey(); });
+document.getElementById('spawnPredBtn').addEventListener('click', () => { if (sim) sim.spawnPredator(); });
+
 init();

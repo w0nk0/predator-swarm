@@ -57,5 +57,11 @@ button:active { background: #3a3a54; }
 .btn-pause { border-color: #f59e0b; color: #fbbf24; }
 .btn-reset { border-color: #ef4444; color: #fca5a5; }
 
+/* ── Spawn buttons ── */
+.btn-spawn { padding: 5px 8px; font-size: 10px; flex: 1; }
+.btn-spawn-food { border-color: #4ade80; color: #86efac; }
+.btn-spawn-prey { border-color: #3b82f6; color: #93c5fd; }
+.btn-spawn-pred { border-color: #ef4444; color: #fca5a5; }
+
 #canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
 canvas { image-rendering: pixelated; border: 1px solid #2a2a3a; }

@@ -27,6 +27,11 @@ export class Simulation {
   _spawnPrey()  { const [x,y] = this._randomPos(); this.prey.push(new PreyAnimal(x, y, this.config.preyInitialEnergy)); }
   _spawnPredator() { const [x,y] = this._randomPos(); this.predators.push(new Predator(x, y, this.config.predatorInitialEnergy)); }
 
+  // public spawn (for UI buttons)
+  spawnFood() { this._spawnFood(); }
+  spawnPrey() { this._spawnPrey(); }
+  spawnPredator() { this._spawnPredator(); }
+
   /* ── tick pipeline ── */
   tick() {
     this.tickCount++;
