@@ -172,10 +172,11 @@ export class Simulation {
       delta = Math.max(-maxTurnRad, Math.min(maxTurnRad, delta));
       p.facingAngle += delta;
 
-      // ── Idle check: prey only move ~10% of ticks unless urgent ──
+      // ── Idle check: satiated prey never move; hungry/scared ones move ──
       const hasUrgency = p.hungerLevel > 0 || p.surprised || sepCount > 0;
       let applySpeed = true;
-      if (!hasUrgency && Math.random() > 0.1) applySpeed = false;
+      if (!hasUrgency) applySpeed = false;             // satiated → stand still
+      else if (p.hungerLevel < 0.5 && !p.surprised && Math.random() > 0.1) applySpeed = false; // mild hunger moves rarely
 
       // ── Apply speed (with inertia / acceleration limit) ──
       let desireSpeed = applySpeed ? cfg.preySpeed : 0;
