@@ -104,14 +104,14 @@ function draw() {
     ctx.fill();
   }
 
-  // predators — color-coded by hungerLevel
+  // predators — pink/magenta family, distinct from prey hunger colors
   for (const d of sim.predators) {
     if (d.hungerLevel >= 0.5) {
-      ctx.fillStyle = '#f97316'; // orange = hungry
+      ctx.fillStyle = '#ec4899'; // pink = hungry predator
     } else if (d.hungerLevel > 0) {
-      ctx.fillStyle = '#ef4444'; // faded red
+      ctx.fillStyle = '#f472b6'; // light pink = mildly hungry predator
     } else {
-      ctx.fillStyle = '#dc2626'; // bright red = satiated
+      ctx.fillStyle = '#be185d'; // dark magenta = satiated predator
     }
     // predators are triangles, so species stays identifiable even when colors overlap
     const cx = d.x * cs + cs / 2;
