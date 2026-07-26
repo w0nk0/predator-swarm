@@ -256,7 +256,7 @@ export class Simulation {
       let delta = targetAngle - pred.facingAngle;
       while (delta > Math.PI) delta -= Math.PI * 2;
       while (delta < -Math.PI) delta += Math.PI * 2;
-      const predMaxTurn = 120 * (Math.PI / 180);
+      const predMaxTurn = (cfg.predatorMaxTurnAngle * Math.PI) / 180;
       delta = Math.max(-predMaxTurn, Math.min(predMaxTurn, delta));
       pred.facingAngle += delta;
 

@@ -18,7 +18,7 @@ export const CONFIG_DEFAULTS = {
   preyDetectionRadius: 30,
   preySurpriseStrength: 2.0,
   preyMemoryWindow: 10,
-  preyMaxTurnAngle: 90,        // degrees
+  preyMaxTurnAngle: 30,        // degrees per tick
 
   // prey separation
   preySeparationRadius: 15,
@@ -33,6 +33,7 @@ export const CONFIG_DEFAULTS = {
   predatorReproduceEnergy: 375, maxPredators: 60,
 
   predatorMaxAcceleration: 1.5,
+  predatorMaxTurnAngle: 20,    // degrees per tick
 
   simSpeed: 0, // ms delay per frame
 };
@@ -57,7 +58,7 @@ export const SLIDER_DEFS = [
   { id: 'preySpeed',       label: 'Prey Speed',            min: 0.1, max: 3,   step: 0.1,  def: 0.8 },
   { id: 'preyMaxAcceleration', label: 'Prey Max Accel',    min: 0.1, max: 5,   step: 0.1,  def: 2.0 },
   { id: 'preyNoise',       label: 'Prey Noise',            min: 0.05,max: 3,   step: 0.05, def: 0.5 },
-  { id: 'preyMaxTurnAngle',label: 'Prey Max Turn (°)',      min: 5,   max: 180, step: 5,   def: 90 },
+  { id: 'preyMaxTurnAngle',label: 'Prey Max Turn (°/tick)', min: 1,   max: 180, step: 1,   def: 30 },
 
   // ── Prey energy / hunger ──
   { id: 'preyStarvation',  label: 'Prey Starvation/tick',  min: 0.01,max: 1,   step: 0.01, def: 0.07 },
@@ -81,6 +82,7 @@ export const SLIDER_DEFS = [
   // ── Predator motion ──
   { id: 'predatorSpeed',   label: 'Predator Speed',        min: 0.1, max: 3,   step: 0.1,  def: 0.2 },
   { id: 'predatorMaxAcceleration',label: 'Predator Max Accel',min: 0.1,max: 5, step: 0.1, def: 1.5 },
+  { id: 'predatorMaxTurnAngle',label: 'Pred Max Turn (°/tick)',min: 1,max: 180,step: 1,def: 20 },
   { id: 'predatorNoise',   label: 'Predator Noise',        min: 0.05,max: 3,   step: 0.05, def: 0.75 },
 
   // ── Predator energy ──
