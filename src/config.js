@@ -15,7 +15,7 @@ export const CONFIG_DEFAULTS = {
   preyStarvingThreshold: 50,   // below this = desperate
 
   // V2: flee / surprise
-  preyDetectionRadius: 30,
+  preyDetectionRadius: 15,
   preySurpriseStrength: 2.0,
   preyMemoryWindow: 10,
   preyMaxTurnAngle: 30,        // degrees per tick
@@ -71,7 +71,7 @@ export const SLIDER_DEFS = [
   { id: 'maxPrey',         label: 'Max Prey',              group: 'prey-energy', min: 20,  max: 500, step: 10,  def: 200 },
 
   // ── Prey flee / surprise ──
-  { id: 'preyDetectionRadius',label: 'Prey Detection Rad', group: 'prey-flee',  min: 5,   max: 80,  step: 5,   def: 30 },
+  { id: 'preyDetectionRadius',label: 'Prey Detection Rad', group: 'prey-flee',  min: 3,   max: 50,  step: 1,   def: 15 },
   { id: 'preySurpriseStrength',label: 'Surprise Strength', group: 'prey-flee',  min: 0,   max: 5,   step: 0.1,  def: 2.0 },
   { id: 'preyMemoryWindow',label: 'Memory Window (ticks)', group: 'prey-flee',  min: 1,   max: 50,  step: 1,   def: 10 },
 
