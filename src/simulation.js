@@ -264,6 +264,21 @@ export class Simulation {
         if (d < bestDist) { bestDist = d; bestPrey = p; }
       }
 
+      // Predator separation: same algorithm as prey, half the prey radius.
+      const predSeparationRadius = cfg.preySeparationRadius * 0.5;
+      let predSepX = 0, predSepY = 0, predSepCount = 0;
+      for (const other of this.predators) {
+        if (other === pred || !other.alive) continue;
+        const d = sfc.dist(pred.x, pred.y, other.x, other.y);
+        if (d > 0 && d < predSeparationRadius) {
+          const [dx, dy] = sfc.wrappedVector(pred.x, pred.y, other.x, other.y);
+          const weight = (predSeparationRadius - d) / predSeparationRadius;
+          predSepX -= (dx / d) * weight;
+          predSepY -= (dy / d) * weight;
+          predSepCount++;
+        }
+      }
+
       let targetAngle;
       if (bestPrey && bestDist > 1) {
         const [dx, dy] = sfc.wrappedVector(pred.x, pred.y, bestPrey.x, bestPrey.y);
@@ -271,6 +286,14 @@ export class Simulation {
         targetAngle += (Math.random() - 0.5) * cfg.predatorNoise * pred.noiseScale * noiseMult;
       } else {
         targetAngle = pred.facingAngle + (Math.random() - 0.5) * Math.PI;
+      }
+
+      // Blend predator separation into pursuit/wandering direction.
+      if (predSepCount > 0 && cfg.preySeparationStrength > 0) {
+        const sepAngle = Math.atan2(predSepY, predSepX);
+        const sepMag = Math.min(1, Math.sqrt(predSepX * predSepX + predSepY * predSepY) / predSepCount) * cfg.preySeparationStrength;
+        targetAngle = Math.atan2(Math.sin(sepAngle) * sepMag + Math.sin(targetAngle),
+          Math.cos(sepAngle) * sepMag + Math.cos(targetAngle));
       }
 
       // Turn with inertia
