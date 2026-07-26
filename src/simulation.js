@@ -195,10 +195,14 @@ export class Simulation {
       p.x = sfc.wrapX(p.x + p.speedX);
       p.y = sfc.wrapY(p.y + p.speedY);
 
-      // ── Energy consumption (skip tick 0) — 0 cost when stationary ──
+      // ── Energy: grazing when slow, cost when moving ──
       if (this.tickCount > 1) {
-        const moveCost = (Math.abs(p.speedX) + Math.abs(p.speedY)) * cfg.preyStarvation * 2;
-        p.energy -= moveCost;
+        const speedMag = Math.abs(p.speedX) + Math.abs(p.speedY);
+        if (speedMag < 0.1) {
+          p.energy += 0.001; // tiny grazing gain
+        } else {
+          p.energy -= speedMag * cfg.preyStarvation * 2;
+        }
       }
 
       // ── Eat food (only if hungry enough) ──
