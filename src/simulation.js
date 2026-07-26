@@ -121,15 +121,22 @@ export class Simulation {
 
       // ── Prey separation: avoid crowding neighbors ──
       let sepX = 0, sepY = 0, sepCount = 0;
+      let cohX = 0, cohY = 0, cohCount = 0;
       for (const other of this.prey) {
         if (other === p || !other.alive) continue;
         const d = sfc.dist(p.x, p.y, other.x, other.y);
-        if (d > 0 && d < cfg.preySeparationRadius) {
-          const [dx, dy] = sfc.wrappedVector(p.x, p.y, other.x, other.y);
+        if (d <= 0) continue;
+        const [dx, dy] = sfc.wrappedVector(p.x, p.y, other.x, other.y);
+        if (d < cfg.preySeparationRadius) {
           const weight = (cfg.preySeparationRadius - d) / cfg.preySeparationRadius;
           sepX -= (dx / d) * weight;
           sepY -= (dy / d) * weight;
           sepCount++;
+        } else if (d <= cfg.preyFoodSightRadius) {
+          const weight = (d - cfg.preySeparationRadius) / cfg.preyFoodSightRadius;
+          cohX += (dx / d) * weight;
+          cohY += (dy / d) * weight;
+          cohCount++;
         }
       }
 
@@ -163,6 +170,13 @@ export class Simulation {
         const sepMag = Math.min(1, Math.sqrt(sepX * sepX + sepY * sepY) / sepCount) * cfg.preySeparationStrength;
         targetAngle = Math.atan2(Math.sin(sepAngle) * sepMag + Math.sin(targetAngle),
                                  Math.cos(sepAngle) * sepMag + Math.cos(targetAngle));
+      }
+
+      if (cohCount > 0) {
+        const cohAngle = Math.atan2(cohY, cohX);
+        const cohMag = Math.min(1, Math.hypot(cohX, cohY) / cohCount) * cfg.preySeparationStrength * 0.1;
+        targetAngle = Math.atan2(Math.sin(cohAngle) * cohMag + Math.sin(targetAngle),
+          Math.cos(cohAngle) * cohMag + Math.cos(targetAngle));
       }
 
       // ── Clamp turn to max angle ──
@@ -275,6 +289,7 @@ export class Simulation {
       // Predator separation: same algorithm and radius as prey.
       const predSeparationRadius = cfg.preySeparationRadius;
       let predSepX = 0, predSepY = 0, predSepCount = 0;
+      let predCohX = 0, predCohY = 0, predCohCount = 0;
       for (const other of this.predators) {
         if (other === pred || !other.alive) continue;
         const d = sfc.dist(pred.x, pred.y, other.x, other.y);
@@ -284,6 +299,12 @@ export class Simulation {
           predSepX -= (dx / d) * weight;
           predSepY -= (dy / d) * weight;
           predSepCount++;
+        } else if (d >= predSeparationRadius && d <= cfg.predatorSightRadius) {
+          const [dx, dy] = sfc.wrappedVector(pred.x, pred.y, other.x, other.y);
+          const weight = (d - predSeparationRadius) / cfg.predatorSightRadius;
+          predCohX += (dx / d) * weight;
+          predCohY += (dy / d) * weight;
+          predCohCount++;
         }
       }
 
@@ -302,6 +323,13 @@ export class Simulation {
         const sepMag = Math.min(1, Math.sqrt(predSepX * predSepX + predSepY * predSepY) / predSepCount) * cfg.preySeparationStrength;
         targetAngle = Math.atan2(Math.sin(sepAngle) * sepMag + Math.sin(targetAngle),
           Math.cos(sepAngle) * sepMag + Math.cos(targetAngle));
+      }
+
+      if (predCohCount > 0) {
+        const cohAngle = Math.atan2(predCohY, predCohX);
+        const cohMag = Math.min(1, Math.hypot(predCohX, predCohY) / predCohCount) * cfg.preySeparationStrength * 0.1;
+        targetAngle = Math.atan2(Math.sin(cohAngle) * cohMag + Math.sin(targetAngle),
+          Math.cos(cohAngle) * cohMag + Math.cos(targetAngle));
       }
 
       // Turn with inertia
