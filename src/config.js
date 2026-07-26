@@ -1,7 +1,7 @@
 export const CONFIG_DEFAULTS = {
   cellSize: 3.5, gridWidth: 280, gridHeight: 300,
   initialFood: 80, initialPrey: 61, initialPredators: 1,
-  foodSpawnRate: 0.131, foodLifetime: 1650, foodEnergy: 500,
+  foodSpawnRate: 0.131, foodLifetime: 1650, foodEnergy: 2000,
 
   preySpeed: 1.0, preyNoise: 0.5,
   preyStarvation: 0.1,
@@ -55,7 +55,7 @@ export const SLIDER_DEFS = [
   // ── Food ──
   { id: 'foodSpawnRate',   label: 'Food Spawn Rate',       group: 'food', min: 0.001, max: 0.5, step: 0.001, def: 0.131 },
   { id: 'foodLifetime',    label: 'Food Lifetime (ticks)', group: 'food', min: 50,  max: 2000,step: 50,   def: 1650 },
-  { id: 'foodEnergy',      label: 'Food Energy',           group: 'food', min: 10,  max: 800, step: 5,    def: 500 },
+  { id: 'foodEnergy',      label: 'Food Energy',           group: 'food', min: 10,  max: 3200, step: 10,    def: 2000 },
 
   // ── Prey motion ──
   { id: 'preySpeed',       label: 'Prey Speed',            group: 'prey-move',  min: 0, max: 2, step: 0.05, def: 1.0 },
