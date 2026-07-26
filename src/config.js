@@ -4,7 +4,7 @@ export const CONFIG_DEFAULTS = {
   foodSpawnRate: 0.131, foodLifetime: 1650, foodEnergy: 500,
 
   preySpeed: 0.8, preyNoise: 0.5,
-  preyStarvation: 0.02,
+  preyStarvation: 0.1,
   preyInitialEnergy: 260, preyMaxEnergy: 300,
   preyReproduceEnergy: 200, maxPrey: 200,
 
@@ -61,7 +61,7 @@ export const SLIDER_DEFS = [
   { id: 'preyMaxTurnAngle',label: 'Prey Max Turn (°/tick)',group: 'prey-move',  min: 1,   max: 180, step: 1,   def: 30 },
 
   // ── Prey energy / hunger ──
-  { id: 'preyStarvation',  label: 'Prey Starvation/tick',  group: 'prey-energy', min: 0.001,max: 0.5, step: 0.001, def: 0.02 },
+  { id: 'preyStarvation',  label: 'Prey Move Cost',        group: 'prey-energy', min: 0.001,max: 0.5, step: 0.001, def: 0.1 },
   { id: 'preyInitialEnergy',label: 'Prey Initial Energy',  group: 'prey-energy', min: 50,  max: 500, step: 5,   def: 260 },
   { id: 'preyMaxEnergy',   label: 'Prey Max Energy',       group: 'prey-energy', min: 100, max: 500, step: 10,  def: 300 },
   { id: 'preySatiatedThreshold',label: 'Prey Satiated >',  group: 'prey-energy', min: 50,  max: 500, step: 5,   def: 250 },
