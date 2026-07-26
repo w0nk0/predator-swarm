@@ -132,8 +132,8 @@ export class Simulation {
         }
       }
 
-      // Priority 1: SURPRISE FLEE (overrides everything)
-      if (p.surprised && nearestPred) {
+      // Priority 1: predator flee always overrides hunger/satiation
+      if (predatorSeen && nearestPred) {
         const [dx, dy] = sfc.wrappedVector(p.x, p.y, nearestPred.x, nearestPred.y);
         targetAngle = Math.atan2(-dy, -dx); // flee away
         targetAngle += (Math.random() - 0.5) * cfg.preyNoise * p.surpriseIntensity;
@@ -173,10 +173,10 @@ export class Simulation {
       p.facingAngle += delta;
 
       // ── Idle check: satiated prey never move; hungry/scared ones move ──
-      const hasUrgency = p.hungerLevel > 0 || p.surprised || sepCount > 0;
+      const hasUrgency = p.hungerLevel > 0 || predatorSeen || sepCount > 0;
       let applySpeed = true;
       if (!hasUrgency) applySpeed = false;             // satiated → stand still
-      else if (p.hungerLevel < 0.5 && !p.surprised && Math.random() > 0.1) applySpeed = false; // mild hunger moves rarely
+      else if (p.hungerLevel < 0.5 && !predatorSeen && !p.surprised && Math.random() > 0.1) applySpeed = false; // mild hunger moves rarely
 
       // ── Apply speed (with inertia / acceleration limit) ──
       let desireSpeed = applySpeed ? cfg.preySpeed : 0;
