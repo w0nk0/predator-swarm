@@ -34,6 +34,7 @@ export class PreyAnimal extends Entity {
     this.surprised = false;
     this.surpriseTimer = 0;
     this.surpriseIntensity = 0;
+    this.grazingTurns = 0;       // local grass supports only two stationary grazes
     this.facingAngle = Math.random() * Math.PI * 2;
   }
 }

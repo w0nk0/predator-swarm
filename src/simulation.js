@@ -175,8 +175,10 @@ export class Simulation {
       // ── Idle check: satiated prey never move; hungry/scared ones move ──
       const hasUrgency = p.hungerLevel > 0 || predatorSeen || sepCount > 0;
       let applySpeed = true;
-      if (!hasUrgency) applySpeed = false;             // satiated → stand still
-      else if (p.hungerLevel < 0.5 && !predatorSeen && !p.surprised && Math.random() > 0.1) applySpeed = false; // mild hunger moves rarely
+      if (!hasUrgency) {
+        // Satiated prey graze for two ticks, then relocate with 10% chance.
+        applySpeed = p.grazingTurns >= 2 ? Math.random() < 0.1 : false;
+      } else if (p.hungerLevel < 0.5 && !predatorSeen && !p.surprised && Math.random() > 0.1) applySpeed = false;
 
       // ── Apply speed (with inertia / acceleration limit) ──
       let desireSpeed = applySpeed ? cfg.preySpeed : 0;
@@ -205,8 +207,12 @@ export class Simulation {
       if (this.tickCount > 1) {
         const speedMag = Math.abs(p.speedX) + Math.abs(p.speedY);
         if (speedMag < 0.1) {
-          p.energy += 0.001; // tiny grazing gain
+          if (p.grazingTurns < 2) {
+            p.energy += 0.001; // tiny grazing gain
+            p.grazingTurns++;
+          }
         } else {
+          p.grazingTurns = 0;  // moved to a fresh patch
           p.energy -= speedMag * cfg.preyStarvation * 2;
         }
       }
