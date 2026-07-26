@@ -264,8 +264,8 @@ export class Simulation {
         if (d < bestDist) { bestDist = d; bestPrey = p; }
       }
 
-      // Predator separation: same algorithm as prey, half the prey radius.
-      const predSeparationRadius = cfg.preySeparationRadius * 0.5;
+      // Predator separation: same algorithm and radius as prey.
+      const predSeparationRadius = cfg.preySeparationRadius;
       let predSepX = 0, predSepY = 0, predSepCount = 0;
       for (const other of this.predators) {
         if (other === pred || !other.alive) continue;
