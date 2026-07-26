@@ -174,7 +174,7 @@ export class Simulation {
 
       if (cohCount > 0) {
         const cohAngle = Math.atan2(cohY, cohX);
-        const cohMag = Math.min(1, Math.hypot(cohX, cohY) / cohCount) * cfg.preySeparationStrength * 0.1;
+        const cohMag = Math.min(1, Math.hypot(cohX, cohY) / cohCount) * cfg.preySeparationStrength * 0.2;
         targetAngle = Math.atan2(Math.sin(cohAngle) * cohMag + Math.sin(targetAngle),
           Math.cos(cohAngle) * cohMag + Math.cos(targetAngle));
       }
