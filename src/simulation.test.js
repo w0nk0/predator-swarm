@@ -158,14 +158,18 @@ describe('Simulation', () => {
   it('entities with zero energy die', () => {
     const sim = new Simulation({
       gridWidth: 50, gridHeight: 50,
-      preyStarvation: 500, // heavy starvation
+      preyStarvation: 500, // very high starvation
       predatorStarvation: 500,
       foodSpawnRate: 0,
+      initialFood: 0, // no food to eat
+      foodEnergy: 0,
+      initialPrey: 5,
     });
     sim.reset();
+    // V2: energy drain starts on tick 2+
     sim.tick();
-    // after heavy starvation prey should be dead
-    // (they start with 120 energy and lose 500/tick)
+    sim.tick();
+    // prey (120 energy) lose 500/tick after tick 1 → should all be dead
     expect(sim.prey.length).toBe(0);
   });
 

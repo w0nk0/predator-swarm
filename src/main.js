@@ -17,31 +17,12 @@ function readConfig() {
   for (const s of SLIDER_DEFS) {
     cfg[s.id] = parseFloat(document.getElementById(s.id).value);
   }
+  // alias gridW/gridH → gridWidth/gridHeight; pass all others through
   return {
     cellSize: cfg.cellSize,
     gridWidth: cfg.gridW,
     gridHeight: cfg.gridH,
-    initialFood: cfg.initialFood,
-    initialPrey: cfg.initialPrey,
-    initialPredators: cfg.initialPredators,
-    foodSpawnRate: cfg.foodSpawnRate,
-    foodLifetime: cfg.foodLifetime,
-    foodEnergy: cfg.foodEnergy,
-    preySpeed: cfg.preySpeed,
-    preyNoise: cfg.preyNoise,
-    preyStarvation: cfg.preyStarvation,
-    preyInitialEnergy: cfg.preyInitialEnergy,
-    preyMaxEnergy: cfg.preyMaxEnergy,
-    preyReproduceEnergy: cfg.preyReproduceEnergy,
-    maxPrey: cfg.maxPrey,
-    predatorSpeed: cfg.predatorSpeed,
-    predatorNoise: cfg.predatorNoise,
-    predatorStarvation: cfg.predatorStarvation,
-    predatorInitialEnergy: cfg.predatorInitialEnergy,
-    predatorMaxEnergy: cfg.predatorMaxEnergy,
-    predatorReproduceEnergy: cfg.predatorReproduceEnergy,
-    maxPredators: cfg.maxPredators,
-    simSpeed: cfg.simSpeed,
+    ...cfg,
   };
 }
 
@@ -105,17 +86,33 @@ function draw() {
     ctx.fillRect(f.x * cs, f.y * cs, Math.max(cs * 0.3, 1), Math.max(cs * 0.3, 1));
   }
 
-  // prey
+  // prey — color-coded by hungerLevel + surprise
   for (const p of sim.prey) {
-    ctx.fillStyle = '#3b82f6';
+    if (p.surprised) {
+      ctx.fillStyle = '#ffffff'; // white flash when surprised
+    } else if (p.hungerLevel >= 0.75) {
+      ctx.fillStyle = '#ef4444'; // red = starving
+    } else if (p.hungerLevel >= 0.5) {
+      ctx.fillStyle = '#fbbf24'; // yellow = hungry
+    } else if (p.hungerLevel > 0) {
+      ctx.fillStyle = '#93c5fd'; // light blue = mildly hungry
+    } else {
+      ctx.fillStyle = '#3b82f6'; // blue = satiated
+    }
     ctx.beginPath();
     ctx.arc(p.x * cs + cs / 2, p.y * cs + cs / 2, Math.max(cs * 0.35, 1), 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // predators
+  // predators — color-coded by hungerLevel
   for (const d of sim.predators) {
-    ctx.fillStyle = '#ef4444';
+    if (d.hungerLevel >= 0.5) {
+      ctx.fillStyle = '#f97316'; // orange = hungry
+    } else if (d.hungerLevel > 0) {
+      ctx.fillStyle = '#ef4444'; // faded red
+    } else {
+      ctx.fillStyle = '#dc2626'; // bright red = satiated
+    }
     ctx.beginPath();
     ctx.arc(d.x * cs + cs / 2, d.y * cs + cs / 2, Math.max(cs * 0.45, 1), 0, Math.PI * 2);
     ctx.fill();

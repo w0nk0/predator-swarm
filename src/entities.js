@@ -1,4 +1,3 @@
-// ─── Entity base + all 3 species ──────────────────
 export class Entity {
   constructor(x, y, energy) {
     this.x = x;
@@ -22,12 +21,20 @@ export class PreyAnimal extends Entity {
     this.type = 'prey';
     this.age = 0;
     this.reproduced = false;
-    // ── V2: surprise / flee state ──
+
+    // V2: hunger / satiation
+    this.hungerLevel = 0;        // 0 = satiated → 1 = starving
+    this.moveAngle = Math.random() * Math.PI * 2;
+    this.speedX = 0;
+    this.speedY = 0;
+
+    // V2: flee / surprise memory
+    this.lastSeenPredatorTick = -Infinity;
+    this.lastSeenPredatorDist = Infinity;
     this.surprised = false;
     this.surpriseTimer = 0;
-    this.predatorMemory = []; // last N predator observations
-    this.lastSeenPredatorDist = Infinity;
-    this.lastSeenPredatorTick = -Infinity;
+    this.surpriseIntensity = 0;
+    this.facingAngle = Math.random() * Math.PI * 2;
   }
 }
 
@@ -37,8 +44,12 @@ export class Predator extends Entity {
     this.type = 'predator';
     this.age = 0;
     this.reproduced = false;
-    // ── V2: hunger state ──
-    this.hunger = 0;       // 0→1, drives speed & aggression
-    this.accelHistory = []; // rolling window of recent accelerations
+
+    // V2: hunger state
+    this.hungerLevel = 0;
+    this.speedX = 0;
+    this.speedY = 0;
+    this.moveAngle = Math.random() * Math.PI * 2;
+    this.facingAngle = Math.random() * Math.PI * 2;
   }
 }

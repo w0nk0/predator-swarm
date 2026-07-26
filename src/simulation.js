@@ -4,12 +4,6 @@ import { Food, PreyAnimal, Predator } from './entities.js';
 
 export { CONFIG_DEFAULTS };
 
-/**
- * V2 Simulation — orchestration layer.
- * All species-specific update logic lives in their own module files
- * (prey.js, predator.js) and is called via strategy functions passed here.
- * V1: self-contained, all update methods inline.
- */
 export class Simulation {
   constructor(config = {}) {
     this.config = { ...CONFIG_DEFAULTS, ...config };
@@ -21,29 +15,21 @@ export class Simulation {
   }
 
   reset() {
-    this.food = [];
-    this.prey = [];
-    this.predators = [];
+    this.food = []; this.prey = []; this.predators = [];
     this.tickCount = 0;
-
     for (let i = 0; i < this.config.initialFood; i++) this._spawnFood();
     for (let i = 0; i < this.config.initialPrey; i++) this._spawnPrey();
     for (let i = 0; i < this.config.initialPredators; i++) this._spawnPredator();
   }
 
-  /* ── spawning ──────────────────────────── */
-  _randomPos() {
-    return [Math.random() * this.surface.width, Math.random() * this.surface.height];
-  }
-
+  _randomPos() { return [Math.random() * this.surface.width, Math.random() * this.surface.height]; }
   _spawnFood()  { const [x,y] = this._randomPos(); this.food.push(new Food(x, y, this.config.foodEnergy)); }
   _spawnPrey()  { const [x,y] = this._randomPos(); this.prey.push(new PreyAnimal(x, y, this.config.preyInitialEnergy)); }
   _spawnPredator() { const [x,y] = this._randomPos(); this.predators.push(new Predator(x, y, this.config.predatorInitialEnergy)); }
 
-  /* ── tick pipeline ─────────────────────── */
+  /* ── tick pipeline ── */
   tick() {
     this.tickCount++;
-
     this._decayFood();
     this._spawnFoodCheck();
     this._updatePrey();
@@ -57,71 +43,145 @@ export class Simulation {
       if (this.food[i].age >= this.config.foodLifetime) this.food.splice(i, 1);
     }
   }
-
-  _spawnFoodCheck() {
-    if (Math.random() < this.config.foodSpawnRate) this._spawnFood();
-  }
-
+  _spawnFoodCheck() { if (Math.random() < this.config.foodSpawnRate) this._spawnFood(); }
   _cleanup() {
     this.food = this.food.filter(f => f.alive);
     this.prey = this.prey.filter(p => p.alive);
     this.predators = this.predators.filter(p => p.alive);
   }
 
-  /* ── prey update (delegates to prey.js logic) ── */
+  /* ═══════════════════════════════════════════
+     PREY UPDATE — V2: hunger state machine +
+     surprise flee with memory window
+     ═══════════════════════════════════════════ */
   _updatePrey() {
+    const cfg = this.config;
+    const sfc = this.surface;
+
     for (const p of this.prey) {
       if (!p.alive) continue;
       p.age++;
 
-      // nearest food target
+      // ── Calculate hunger level 0→1 ──
+      let hungerLevel;
+      if (p.energy >= cfg.preySatiatedThreshold) hungerLevel = 0;
+      else if (p.energy >= cfg.preyHungryThreshold) hungerLevel = 0.5;
+      else if (p.energy >= cfg.preyStarvingThreshold) {
+        hungerLevel = 0.75 + 0.25 * (1 - (p.energy - cfg.preyStarvingThreshold) / (cfg.preyHungryThreshold - cfg.preyStarvingThreshold));
+      } else hungerLevel = 1;
+      p.hungerLevel = Math.min(1, Math.max(0, hungerLevel));
+
+      // ── Find nearest food (used for hunger-driven seeking) ──
       let bestFood = null, bestDist = Infinity;
       for (const f of this.food) {
         if (!f.alive) continue;
-        const d = this.surface.dist(p.x, p.y, f.x, f.y);
+        const d = sfc.dist(p.x, p.y, f.x, f.y);
         if (d < bestDist) { bestDist = d; bestFood = f; }
       }
 
-      // nearest predator (for V2 surprise/flee logic)
+      // ── Find nearest predator (for flee / surprise) ──
       let nearestPred = null, nearestPredDist = Infinity;
       for (const d of this.predators) {
         if (!d.alive) continue;
-        const pd = this.surface.dist(p.x, p.y, d.x, d.y);
+        const pd = sfc.dist(p.x, p.y, d.x, d.y);
         if (pd < nearestPredDist) { nearestPredDist = pd; nearestPred = d; }
       }
 
-      // V2: predator memory
-      const tickSinceLastSeen = this.tickCount - (p.lastSeenPredatorTick ?? -Infinity);
-      p.lastSeenPredatorDist = nearestPredDist;
-      p.lastSeenPredatorTick = nearestPredDist < 30 ? this.tickCount : p.lastSeenPredatorTick;
+      // ── Predator memory / surprise ──
+      const predatorSeen = nearestPred !== null && nearestPredDist < cfg.preyDetectionRadius;
+      const tickSinceLastSeen = this.tickCount - p.lastSeenPredatorTick;
+      const wasHidden = tickSinceLastSeen > cfg.preyMemoryWindow;
+      const surpriseDetect = predatorSeen && wasHidden && p.lastSeenPredatorTick !== -Infinity;
 
-      // decide move angle — V2: flee if surprised
-      let moveAngle;
-      if (nearestPred && nearestPredDist < 30 && tickSinceLastSeen > 10) {
-        // SURPRISE FLEE: strong flee impulse from predator memory
-        const [dx, dy] = this.surface.wrappedVector(p.x, p.y, nearestPred.x, nearestPred.y);
-        moveAngle = Math.atan2(-dy, -dx); // opposite direction
-        moveAngle += (Math.random() - 0.5) * this.config.preyNoise * 2; // wider scatter
-      } else if (bestFood && bestDist > 1) {
-        const [dx, dy] = this.surface.wrappedVector(p.x, p.y, bestFood.x, bestFood.y);
-        moveAngle = Math.atan2(dy, dx);
-        moveAngle += (Math.random() - 0.5) * this.config.preyNoise;
+      // Update memory
+      p.lastSeenPredatorDist = nearestPredDist;
+      if (predatorSeen) p.lastSeenPredatorTick = this.tickCount;
+
+      // Surprise timer
+      if (surpriseDetect) {
+        p.surprised = true;
+        p.surpriseTimer = 15;
+        p.surpriseIntensity = Math.min(cfg.preySurpriseStrength * 2, tickSinceLastSeen * 0.1);
+      } else if (p.surpriseTimer > 0) {
+        p.surpriseTimer--;
+        p.surpriseIntensity *= 0.9;
       } else {
-        moveAngle = Math.random() * Math.PI * 2;
+        p.surprised = false;
+        p.surpriseIntensity = 0;
       }
 
-      p.x = this.surface.wrapX(p.x + Math.cos(moveAngle) * this.config.preySpeed);
-      p.y = this.surface.wrapY(p.y + Math.sin(moveAngle) * this.config.preySpeed);
-      p.energy -= this.config.preyStarvation;
+      // ── Decide movement angle ──
+      let targetAngle = p.facingAngle; // default: keep going (inertia)
 
-      // eat food
-      if (bestFood && bestDist < 3) {
-        p.energy = Math.min(p.energy + bestFood.energy, this.config.preyMaxEnergy);
+      // Priority 1: SURPRISE FLEE (overrides everything)
+      if (p.surprised && nearestPred) {
+        const [dx, dy] = sfc.wrappedVector(p.x, p.y, nearestPred.x, nearestPred.y);
+        targetAngle = Math.atan2(-dy, -dx); // flee away
+        targetAngle += (Math.random() - 0.5) * cfg.preyNoise * p.surpriseIntensity;
+      }
+      // Priority 2: HUNGER-DRIVEN FOOD SEEKING
+      else if (p.hungerLevel > 0.5 && bestFood && bestDist > 1) {
+        const [dx, dy] = sfc.wrappedVector(p.x, p.y, bestFood.x, bestFood.y);
+        targetAngle = Math.atan2(dy, dx);
+        const noiseScale = 0.3 + 0.7 * (1 - p.hungerLevel);
+        targetAngle += (Math.random() - 0.5) * cfg.preyNoise * noiseScale;
+      }
+      // Priority 3: MILD FOOD INTEREST (hungry but not starving)
+      else if (p.hungerLevel > 0 && bestFood && bestDist > 1) {
+        const [dx, dy] = sfc.wrappedVector(p.x, p.y, bestFood.x, bestFood.y);
+        targetAngle = Math.atan2(dy, dx);
+        targetAngle += (Math.random() - 0.5) * cfg.preyNoise * 1.5;
+      }
+      // Priority 4: SATIATED — wander randomly
+      else {
+        targetAngle = p.facingAngle + (Math.random() - 0.5) * cfg.preyNoise * 2;
+      }
+
+      // ── Clamp turn to max angle ──
+      let delta = targetAngle - p.facingAngle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      const maxTurnRad = (cfg.preyMaxTurnAngle * Math.PI) / 180;
+      delta = Math.max(-maxTurnRad, Math.min(maxTurnRad, delta));
+      p.facingAngle += delta;
+
+      // ── Apply speed (with inertia / acceleration limit) ──
+      const desireSpeed = cfg.preySpeed;
+      const prevSpeedX = p.speedX || 0;
+      const prevSpeedY = p.speedY || 0;
+      const desireX = Math.cos(p.facingAngle) * desireSpeed;
+      const desireY = Math.sin(p.facingAngle) * desireSpeed;
+
+      const maxAccel = cfg.preyMaxAcceleration;
+      p.speedX = desireX;
+      p.speedY = desireY;
+      // Simple accel clamp: blend towards desired, capped
+      const dx = desireX - prevSpeedX;
+      const dy = desireY - prevSpeedY;
+      const accelMag = Math.sqrt(dx * dx + dy * dy);
+      if (accelMag > maxAccel) {
+        const scale = maxAccel / accelMag;
+        p.speedX = prevSpeedX + dx * scale;
+        p.speedY = prevSpeedY + dy * scale;
+      }
+
+      p.x = sfc.wrapX(p.x + p.speedX);
+      p.y = sfc.wrapY(p.y + p.speedY);
+
+      // ── Energy consumption (skip tick 0) ──
+      if (this.tickCount > 1) {
+        const moveCost = cfg.preyStarvation + Math.abs(p.speedX) * 0.02 + Math.abs(p.speedY) * 0.02;
+        p.energy -= moveCost;
+      }
+
+      // ── Eat food (only if hungry enough) ──
+      if (bestFood && bestDist < 3 && p.energy < cfg.preyEatThreshold) {
+        p.energy = Math.min(p.energy + bestFood.energy, cfg.preyMaxEnergy);
         bestFood.alive = false;
       }
 
-      // reproduce
-      if (p.energy > this.config.preyReproduceEnergy && !p.reproduced && this.prey.length < this.config.maxPrey) {
+      // ── Reproduce ──
+      if (p.energy > cfg.preyReproduceEnergy && !p.reproduced && this.prey.length < cfg.maxPrey) {
         p.energy *= 0.5;
         const [nx, ny] = this._randomPos();
         const child = new PreyAnimal(nx, ny, p.energy);
@@ -133,41 +193,86 @@ export class Simulation {
     }
   }
 
-  /* ── predator update ───────────────────── */
+  /* ═══════════════════════════════════════════
+     PREDATOR UPDATE — V2: hunger-scaling speed
+     ═══════════════════════════════════════════ */
   _updatePredators() {
+    const cfg = this.config;
+    const sfc = this.surface;
+
     for (const pred of this.predators) {
       if (!pred.alive) continue;
       pred.age++;
 
-      // nearest prey
+      // Hunger level: closer to 1 = more hungry
+      pred.hungerLevel = Math.max(0, Math.min(1,
+        1 - (pred.energy / cfg.predatorMaxEnergy)
+      ));
+
+      // Hungry predators are faster, less noisy, more aggressive
+      const speedMult = 1 + pred.hungerLevel * 0.8;
+      const noiseMult = 1 - pred.hungerLevel * 0.5;
+
+      // Find nearest prey
       let bestPrey = null, bestDist = Infinity;
       for (const p of this.prey) {
         if (!p.alive) continue;
-        const d = this.surface.dist(pred.x, pred.y, p.x, p.y);
+        const d = sfc.dist(pred.x, pred.y, p.x, p.y);
         if (d < bestDist) { bestDist = d; bestPrey = p; }
       }
 
-      let moveAngle;
+      let targetAngle;
       if (bestPrey && bestDist > 1) {
-        const [dx, dy] = this.surface.wrappedVector(pred.x, pred.y, bestPrey.x, bestPrey.y);
-        moveAngle = Math.atan2(dy, dx);
-        moveAngle += (Math.random() - 0.5) * this.config.predatorNoise;
+        const [dx, dy] = sfc.wrappedVector(pred.x, pred.y, bestPrey.x, bestPrey.y);
+        targetAngle = Math.atan2(dy, dx);
+        targetAngle += (Math.random() - 0.5) * cfg.predatorNoise * noiseMult;
       } else {
-        moveAngle = Math.random() * Math.PI * 2;
+        targetAngle = pred.facingAngle + (Math.random() - 0.5) * Math.PI;
       }
 
-      pred.x = this.surface.wrapX(pred.x + Math.cos(moveAngle) * this.config.predatorSpeed);
-      pred.y = this.surface.wrapY(pred.y + Math.sin(moveAngle) * this.config.predatorSpeed);
-      pred.energy -= this.config.predatorStarvation;
+      // Turn with inertia
+      let delta = targetAngle - pred.facingAngle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      const predMaxTurn = 120 * (Math.PI / 180);
+      delta = Math.max(-predMaxTurn, Math.min(predMaxTurn, delta));
+      pred.facingAngle += delta;
 
-      // eat prey
+      const desireSpeed = cfg.predatorSpeed * speedMult;
+      const desireX = Math.cos(pred.facingAngle) * desireSpeed;
+      const desireY = Math.sin(pred.facingAngle) * desireSpeed;
+
+      const prevSx = pred.speedX || 0;
+      const prevSy = pred.speedY || 0;
+      const dx = desireX - prevSx;
+      const dy = desireY - prevSy;
+      const accel = Math.sqrt(dx * dx + dy * dy);
+      const maxAccel = cfg.predatorMaxAcceleration;
+      if (accel > maxAccel) {
+        const s = maxAccel / accel;
+        pred.speedX = prevSx + dx * s;
+        pred.speedY = prevSy + dy * s;
+      } else {
+        pred.speedX = desireX;
+        pred.speedY = desireY;
+      }
+
+      pred.x = sfc.wrapX(pred.x + pred.speedX);
+      pred.y = sfc.wrapY(pred.y + pred.speedY);
+
+      if (this.tickCount > 1) {
+        const moveCost = cfg.predatorStarvation + Math.abs(pred.speedX) * 0.03 + Math.abs(pred.speedY) * 0.03;
+        pred.energy -= moveCost;
+      }
+
+      // Eat prey
       if (bestPrey && bestDist < 3) {
-        pred.energy = Math.min(pred.energy + bestPrey.energy, this.config.predatorMaxEnergy);
+        pred.energy = Math.min(pred.energy + bestPrey.energy * 0.8, cfg.predatorMaxEnergy);
         bestPrey.alive = false;
       }
 
-      // reproduce
-      if (pred.energy > this.config.predatorReproduceEnergy && !pred.reproduced && this.predators.length < this.config.maxPredators) {
+      // Reproduce
+      if (pred.energy > cfg.predatorReproduceEnergy && !pred.reproduced && this.predators.length < cfg.maxPredators) {
         pred.energy *= 0.5;
         const [nx, ny] = this._randomPos();
         const child = new Predator(nx, ny, pred.energy);
@@ -179,7 +284,6 @@ export class Simulation {
     }
   }
 
-  /* ── stats ─────────────────────────────── */
   stats() {
     return {
       tick: this.tickCount,
