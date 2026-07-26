@@ -1,5 +1,5 @@
 export const CONFIG_DEFAULTS = {
-  cellSize: 7, gridWidth: 140, gridHeight: 150,
+  cellSize: 3.5, gridWidth: 280, gridHeight: 300,
   initialFood: 80, initialPrey: 61, initialPredators: 1,
   foodSpawnRate: 0.131, foodLifetime: 1650, foodEnergy: 500,
 
@@ -15,9 +15,9 @@ export const CONFIG_DEFAULTS = {
   preyStarvingThreshold: 50,   // below this = desperate
 
   // V2: flee / surprise
-  preyDetectionRadius: 5,
-  preyFoodSightRadius: 15,
-  preyFriendSightRadius: 30,
+  preyDetectionRadius: 10,
+  preyFoodSightRadius: 30,
+  preyFriendSightRadius: 60,
   preySurpriseStrength: 2.0,
   preyMemoryWindow: 10,
   preyMaxTurnAngle: 30,        // degrees per tick
@@ -43,9 +43,9 @@ export const CONFIG_DEFAULTS = {
 
 export const SLIDER_DEFS = [
   // ── Grid ──
-  { id: 'gridW',           label: 'Grid Width',            group: 'grid', min: 30,  max: 250, step: 10,   def: 140 },
-  { id: 'gridH',           label: 'Grid Height',           group: 'grid', min: 30,  max: 250, step: 10,   def: 150 },
-  { id: 'cellSize',        label: 'Cell Size (px)',        group: 'grid', min: 2,   max: 12,  step: 1,    def: 7 },
+  { id: 'gridW',           label: 'Grid Width',            group: 'grid', min: 30,  max: 500, step: 10,   def: 280 },
+  { id: 'gridH',           label: 'Grid Height',           group: 'grid', min: 30,  max: 500, step: 10,   def: 300 },
+  { id: 'cellSize',        label: 'Cell Size (px)',        group: 'grid', min: 1,   max: 12,  step: 0.5,  def: 3.5 },
 
   // ── Initial populations ──
   { id: 'initialFood',     label: 'Initial Food',          group: 'pop',  min: 10,  max: 300, step: 5,    def: 80 },
@@ -74,15 +74,15 @@ export const SLIDER_DEFS = [
   { id: 'maxPrey',         label: 'Max Prey',              group: 'prey-energy', min: 20,  max: 500, step: 10,  def: 200 },
 
   // ── Prey flee / surprise ──
-  { id: 'preyDetectionRadius',label: 'Prey Detection Rad', group: 'prey-flee',  min: 3,   max: 50,  step: 1,   def: 5 },
-  { id: 'preyFoodSightRadius',label: 'Prey Food Sight', group: 'prey-flee', min: 5, max: 80, step: 1, def: 15 },
+  { id: 'preyDetectionRadius',label: 'Prey Detection Rad', group: 'prey-flee',  min: 3,   max: 50,  step: 1,   def: 10 },
+  { id: 'preyFoodSightRadius',label: 'Prey Food Sight', group: 'prey-flee', min: 5, max: 160, step: 1, def: 30 },
   { id: 'preySurpriseStrength',label: 'Surprise Strength', group: 'prey-flee',  min: 0,   max: 5,   step: 0.1,  def: 2.0 },
   { id: 'preyMemoryWindow',label: 'Memory Window (ticks)', group: 'prey-flee',  min: 1,   max: 50,  step: 1,   def: 10 },
 
   // ── Prey separation ──
   { id: 'preySeparationRadius',label: 'Separation Radius',   group: 'prey-sep', min: 1,   max: 50,  step: 1,   def: 5 },
   { id: 'preySeparationStrength',label: 'Separation Strength',group: 'prey-sep', min: 0, max: 5, step: 0.1, def: 1.0 },
-  { id: 'preyFriendSightRadius',label: 'Friend Sight Radius',group: 'prey-sep', min: 5, max: 80, step: 1, def: 30 },
+  { id: 'preyFriendSightRadius',label: 'Friend Sight Radius',group: 'prey-sep', min: 5, max: 160, step: 1, def: 60 },
 
   // ── Predator motion ──
   { id: 'predatorSpeed',   label: 'Predator Speed',        group: 'pred-move',  min: 0, max: 2, step: 0.05, def: 1.0 },
