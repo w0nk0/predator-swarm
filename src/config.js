@@ -5,7 +5,7 @@ export const CONFIG_DEFAULTS = {
 
   preySpeed: 0.8, preyNoise: 0.5,
   preyStarvation: 0.02,
-  preyInitialEnergy: 120, preyMaxEnergy: 300,
+  preyInitialEnergy: 260, preyMaxEnergy: 300,
   preyReproduceEnergy: 200, maxPrey: 200,
 
   // V2: hunger thresholds
@@ -35,7 +35,7 @@ export const CONFIG_DEFAULTS = {
   predatorMaxAcceleration: 1.5,
   predatorMaxTurnAngle: 20,    // degrees per tick
 
-  simSpeed: 0, // ms delay per frame
+  simSpeed: 100, // ms delay per frame
 };
 
 export const SLIDER_DEFS = [
@@ -62,7 +62,7 @@ export const SLIDER_DEFS = [
 
   // ── Prey energy / hunger ──
   { id: 'preyStarvation',  label: 'Prey Starvation/tick',  group: 'prey-energy', min: 0.001,max: 0.5, step: 0.001, def: 0.02 },
-  { id: 'preyInitialEnergy',label: 'Prey Initial Energy',  group: 'prey-energy', min: 50,  max: 300, step: 5,   def: 120 },
+  { id: 'preyInitialEnergy',label: 'Prey Initial Energy',  group: 'prey-energy', min: 50,  max: 500, step: 5,   def: 260 },
   { id: 'preyMaxEnergy',   label: 'Prey Max Energy',       group: 'prey-energy', min: 100, max: 500, step: 10,  def: 300 },
   { id: 'preySatiatedThreshold',label: 'Prey Satiated >',  group: 'prey-energy', min: 50,  max: 500, step: 5,   def: 250 },
   { id: 'preyEatThreshold',label: 'Prey Eat Below',        group: 'prey-energy', min: 10,  max: 300, step: 5,   def: 240 },
@@ -93,5 +93,5 @@ export const SLIDER_DEFS = [
   { id: 'maxPredators',    label: 'Max Predators',         group: 'pred-energy', min: 5,   max: 100, step: 1,   def: 60 },
 
   // ── Speed ──
-  { id: 'simSpeed',        label: 'Frame Delay (ms)',      group: 'speed', min: 0,   max: 500, step: 10,  def: 0 },
+  { id: 'simSpeed',        label: 'Frame Delay (ms)',      group: 'speed', min: 0,   max: 500, step: 10,  def: 100 },
 ];
