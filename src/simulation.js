@@ -172,8 +172,13 @@ export class Simulation {
       delta = Math.max(-maxTurnRad, Math.min(maxTurnRad, delta));
       p.facingAngle += delta;
 
+      // ── Idle check: prey only move ~10% of ticks unless urgent ──
+      const hasUrgency = p.hungerLevel > 0 || p.surprised || sepCount > 0;
+      let applySpeed = true;
+      if (!hasUrgency && Math.random() > 0.1) applySpeed = false;
+
       // ── Apply speed (with inertia / acceleration limit) ──
-      const desireSpeed = cfg.preySpeed;
+      let desireSpeed = applySpeed ? cfg.preySpeed : 0;
       const prevSpeedX = p.speedX || 0;
       const prevSpeedY = p.speedY || 0;
       const desireX = Math.cos(p.facingAngle) * desireSpeed;
